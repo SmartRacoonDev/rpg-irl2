@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0a0d18">
+    <title>Le Système v13 — La Forêt Abandonnée</title>
+    <style>
+        /* ═══════════════════════════════════════════════
+           LE SYSTÈME — DARK PREMIUM DESIGN SYSTEM
+           ═══════════════════════════════════════════════ */
+        :root {
+            /* Tier colors */
+            --color-g:#9ca3af; --color-f:#e2e8f0; --color-e:#10b981;
+            --color-d:#3b82f6; --color-c:#a855f7; --color-b:#ec4899;
+            --color-a:#ef4444; --color-s:#f59e0b; --color-ss:#ef4444;
+            --color-sss:#ccff00; --color-inc:#e11d48;
+            /* Design tokens */
+            --bg-base:#05070f;
+            --bg-surface:#0a0d18;
+            --bg-elevated:#0f1220;
+            --bg-card:#080b16;
+            --border-subtle:rgba(255,255,255,0.07);
+            --border-default:rgba(255,255,255,0.13);
+            --border-strong:rgba(255,255,255,0.22);
+            --text-primary:#f1f5f9;
+            --text-secondary:#94a3b8;
+            --text-muted:#475569;
+            --accent:#ffffff;
+            --accent-glow:rgba(255,255,255,0.18);
+            --radius-sm:6px;
+            --radius-md:10px;
+            --radius-lg:14px;
+            --radius-xl:18px;
+        }
+        * { box-sizing:border-box; }
+        body {
+            background:var(--bg-base); color:var(--text-primary);
+            font-family:'Segoe UI',system-ui,sans-serif;
+            margin:0; padding:70px 0 78px 0;
+            overflow-x:hidden; user-select:none;
+            font-size:15px; line-height:1.5;
+        }
+        .container { max-width:600px; margin:0 auto; padding:0 14px; }
+        .app-panel { display:none; } .app-panel.active { display:block; }
+
+        /* ── HEADER ── */
+        .header-status {
+            position:fixed; top:0; left:0; right:0;
+            background:rgba(5,7,15,0.97);
+            border-bottom:1px solid var(--border-default);
+            z-index:1000; padding:9px 14px;
+            display:flex; justify-content:space-between; align-items:center;
+            backdrop-filter:blur(12px);
+        }
+    
+        .gold-display {
+            background:rgba(234,179,8,0.08);
+            border:1px solid rgba(234,179,8,0.3);
+            padding:5px 11px; border-radius:20px;
+            color:#fbbf24; font-weight:700; font-size:0.85em;
+            letter-spacing:0.3px;
+            width:80px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+            line-height:1; display:flex; align-items:center; gap:4px;
+        }
+
+        /* ── WINDOW / CARD ── */
+        .window {
+            border:1px solid var(--border-default);
+            background:var(--bg-surface);
+            border-radius:var(--radius-lg);
+            padding:18px; margin-bottom:16px;
+            position:relative;
+        }
+        .window::before {
+            content:""; position:absolute; inset:0;
+            border-radius:var(--radius-lg);
+            background:linear-gradient(135deg,rgba(255,255,255,0.025) 0%,transparent 60%);
+            pointer-events:none;
+        }
+        .window-secondary { border-color:rgba(168,85,247,0.3); background:rgba(168,85,247,0.03); }
+        .window-combat { border-color:rgba(239,68,68,0.5); background:rgba(8,4,3,0.99); box-shadow:inset 0 0 18px rgba(239,68,68,0.08), inset 0 0 40px rgba(239,68,68,0.04), 0 0 20px rgba(239,68,68,0.15); transition:box-shadow 0.1s; }
+
+        h1 {
+            color:var(--text-primary);
+            font-size:0.78em; margin-top:0; margin-bottom:14px;
+            text-transform:uppercase; letter-spacing:2px;
+            font-weight:700;
+            display:flex; align-items:center; gap:8px;
+        }
+        h1::before {
+            content:""; display:inline-block;
+            width:3px; height:14px; border-radius:2px;
+            background:var(--accent); flex-shrink:0;
+        }
+
+        /* ── NAV BAR ── */
+        .nav-bar {
+            position:fixed; bottom:0; left:0; right:0;
+            background:rgba(5,7,15,0.97);
+            border-top:1px solid var(--border-default);
+            display:flex; justify-content:space-around;
+            padding:8px 0 10px 0; z-index:1000;
+            backdrop-filter:blur(12px);
+        }
+        .nav-btn {
+            background:transparent; border:none;
+            color:var(--text-muted); font-weight:700;
+            font-size:0.62em; cursor:pointer;
+            display:flex; flex-direction:column;
+            align-items:center; gap:3px; flex:1;
+            transition:color 0.2s; padding:4px 0;
+            letter-spacing:0.5px; text-transform:uppercase;
+        }
+        
+        .nav-btn svg { width:21px; height:21px; fill:currentColor; stroke:currentColor; transition:transform 0.2s; }
+        .nav-btn.active { color:var(--accent); }
+        .nav-btn.active svg { transform:scale(1.1); }
+
+        /* ── BUTTONS ── */
+        .btn {
+            background:rgba(255,255,255,0.08);
+            border:1px solid var(--border-strong);
+            color:var(--text-primary); padding:11px 14px;
+            font-weight:700; border-radius:var(--radius-md);
+            cursor:pointer;
+            font-size:0.78em; letter-spacing:0.8px;
+            transition:background 0.2s, border-color 0.2s;
+        }
+        .btn:hover { background:rgba(255,255,255,0.13); }
+        .btn:active { transform:scale(0.98); }
+        .btn-block { width:100%; padding:13px; margin-top:10px; }
+        .btn-gold  { background:rgba(234,179,8,0.12); border-color:rgba(234,179,8,0.4); color:#fbbf24; }
+        .btn-gold:hover  { background:rgba(234,179,8,0.2); }
+        .btn-purple{ background:rgba(139,92,246,0.12); border-color:rgba(139,92,246,0.4); color:#c4b5fd; }
+        .btn-purple:hover{ background:rgba(139,92,246,0.2); }
+        .btn-danger{ background:rgba(239,68,68,0.12); border-color:rgba(239,68,68,0.4); color:#f87171; }
+        .btn-danger:hover{ background:rgba(239,68,68,0.2); }
+        .btn-green { background:rgba(16,185,129,0.12); border-color:rgba(16,185,129,0.4); color:#34d399; }
+        .btn-green:hover { background:rgba(16,185,129,0.2); }
+
+        /* ── XP BAR ── */
+        .xp-bar-container {
+            background:rgba(255,255,255,0.04);
+            border:1px solid var(--border-subtle);
+            border-radius:6px; height:8px;
+            overflow:hidden; margin:10px 0 4px 0;
+            position:relative;
+        }
+        .xp-bar {
+            background:linear-gradient(90deg,#1d4ed8,#93c5fd);
+            height:100%; width:0%; transition:width 0.4s ease;
+        }
+
+        /* ── RANG BAR ── */
+        .rang-bar-container {
+            background:rgba(255,255,255,0.04);
+            border:1px solid var(--border-subtle);
+            border-radius:6px; height:8px;
+            overflow:hidden; margin:8px 0 2px 0;
+            position:relative;
+        }
+        .rang-bar-fill {
+            height:100%; transition:width 0.5s ease;
+            border-radius:6px;
+        }
+        .rang-bar-markers {
+            position:relative; height:12px; margin-top:2px;
+        }
+        .rang-bar-markers::before {
+            content:"25%"; position:absolute; left:25%;
+            transform:translateX(-50%);
+            font-size:0.55em; color:var(--text-muted);
+        }
+        .rang-bar-markers::after {
+            content:"75%"; position:absolute; left:75%;
+            transform:translateX(-50%);
+            font-size:0.55em; color:var(--text-muted);
+        }
+
+        /* ── QUÊTES ── */
+        .quest-box {
+            background:rgba(255,255,255,0.02);
+            border-radius:var(--radius-md);
+            padding:14px; border-left:3px solid var(--accent);
+            margin:12px 0;
+        }
+        .quest-item { margin:7px 0; font-size:0.88em; color:var(--text-secondary); }
+        .category-tag {
+            font-size:0.68em; text-transform:uppercase;
+            background:rgba(255,255,255,0.08);
+            border:1px solid var(--border-default);
+            color:var(--text-primary); padding:2px 7px;
+            border-radius:4px; margin-right:8px; font-weight:700;
+            letter-spacing:0.5px;
+        }
+        .sub-quest-item {
+            display:flex; align-items:center;
+            background:rgba(255,255,255,0.02);
+            padding:11px 12px; border-radius:var(--radius-md);
+            margin:7px 0; border:1px solid var(--border-subtle);
+            border-left:3px solid var(--border-strong);
+            transition:background 0.15s;
+        }
+        .sub-quest-item:hover { background:rgba(255,255,255,0.04); }
+        .sub-quest-item input { width:17px; height:17px; margin-right:11px; cursor:pointer; accent-color:var(--accent); }
+
+        /* ── STAT TABLE ── */
+        .stat-table { width:100%; border-collapse:collapse; margin:12px 0; }
+        .stat-table td {
+            padding:9px 6px; border-bottom:1px solid var(--border-subtle);
+            font-size:0.88em; color:var(--text-secondary);
+        }
+        .stat-table tr:last-child td { border-bottom:none; }
+        .stat-value { font-weight:700; color:var(--text-primary); font-size:1em; }
+        .btn-plus {
+            background:rgba(255,255,255,0.06);
+            border:1px solid var(--border-default);
+            color:var(--text-primary); border-radius:4px;
+            cursor:pointer; padding:2px 9px;
+            display:none; float:right; font-weight:700; font-size:0.85em;
+            transition:background 0.15s;
+        }
+        .btn-plus:hover { background:rgba(255,255,255,0.12); }
+
+        /* ── ACHIEVEMENTS ── */
+        .achievements-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+        .achieve-card {
+            background:var(--bg-card); border:1px solid var(--border-subtle);
+            border-radius:var(--radius-md); padding:10px;
+            text-align:center; opacity:0.22; font-size:0.82em;
+            transition:opacity 0.2s;
+        }
+        .achieve-card.unlocked {
+            opacity:1; border-color:rgba(204,255,0,0.4);
+            background:rgba(204,255,0,0.04); color:#ccff00;
+        }
+
+        /* ── EFFETS BOX ── */
+        .effets-box {
+            background:rgba(255,255,255,0.015);
+            border:1px solid var(--border-subtle);
+            border-radius:var(--radius-md);
+            padding:10px; margin-top:14px;
+        }
+
+        /* ── MAP FORÊT ── */
+        .map-viewport {
+            width:100%; height:380px;
+            border:1px solid var(--border-default);
+            border-radius:var(--radius-lg); overflow:hidden;
+            position:relative; background:#020c04;
+            cursor:grab; touch-action:none;
+            @keyframes mapPulse { from{opacity:0.6;transform:scale(1)} to{opacity:1;transform:scale(1.05)} }
+            @keyframes mapSpin  { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+        }
+        .map-viewport:active { cursor:grabbing; }
+        .map-content {
+            width:4000px; height:4000px; position:absolute;
+            background: radial-gradient(ellipse at 30% 40%, rgba(5,40,10,0.9) 0%, rgba(2,10,4,1) 70%),
+                        radial-gradient(ellipse at 70% 60%, rgba(8,30,8,0.7) 0%, transparent 50%);
+        }
+        .map-tile,.tree-trunk,.map-decor { position:absolute; pointer-events:none; }
+        .map-decor { user-select:none; }
+
+        /* ── PORTAILS ── */
+        .portal {
+            position:absolute; width:38px; height:52px; z-index:20;
+            border-radius:50% 50% 40% 40%;
+            display:flex; align-items:center; justify-content:center;
+            font-weight:700; font-size:0.75em; cursor:pointer;
+            box-shadow:0 0 16px currentColor, inset 0 0 10px rgba(0,0,0,0.5);
+            animation:portalFloat 2.2s ease-in-out infinite alternate;
+            border:1.5px solid currentColor;
+        }
+        .portal-inner { font-size:0.9em; text-align:center; line-height:1; }
+        @keyframes portalFloat { from{transform:translateY(0) scale(1)} to{transform:translateY(-8px) scale(1.04);filter:brightness(1.3)} }
+        .portal-mana-label { position:absolute; bottom:-18px; left:50%; transform:translateX(-50%); font-size:0.55em; white-space:nowrap; opacity:0.75; font-weight:700; }
+
+        /* ── ÉQUIPEMENT ── */
+        .equipment-section {
+            margin-top:18px; padding:14px;
+            border:1px solid var(--border-subtle);
+            border-radius:var(--radius-lg);
+            background:rgba(255,255,255,0.01);
+        }
+        .equipment-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:7px; margin-top:10px; }
+        .gear-slot {
+            background:var(--bg-card);
+            border:1px solid var(--border-subtle);
+            border-radius:var(--radius-md);
+            padding:10px; text-align:center;
+            font-size:0.62em; min-height:120px;
+            display:flex; flex-direction:column;
+            justify-content:space-between; align-items:center;
+            color:var(--text-muted); transition:border-color 0.2s;
+        }
+        .gear-slot.equipped { border-style:solid; border-width:1.5px; }
+
+        /* ── SHOP ── */
+        .shop-tier-section {
+            margin-bottom:22px;
+            background:rgba(255,255,255,0.01);
+            padding:12px; border-radius:var(--radius-md);
+            border:1px solid var(--border-subtle);
+        }
+        .shop-tier-title {
+            font-weight:700; font-size:0.78em;
+            padding-bottom:8px; margin-bottom:12px;
+            border-bottom:1px solid; text-transform:uppercase;
+            letter-spacing:1.5px;
+        }
+        .shop-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(100px, 1fr)); gap:10px; }
+.inventory-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(140px, 1fr)); gap:10px; align-items:start; }
+        .item-card {
+    background:var(--bg-card);
+    border-radius:var(--radius-md);
+    padding:12px; border:2px solid var(--border-subtle);
+    display:flex; flex-direction:column;
+    text-align:center;
+    position:relative; transition:border-color 0.2s;
+    min-height:50px;
+}
+        .item-card:hover { border-color:var(--border-strong); }
+        .item-card h3 { font-size:0.58em; margin:3px 0 1px 0; text-transform:uppercase; line-height:1.2; font-weight:900; color:inherit; }
+        .item-desc { font-size:0.48em; color:#f97316; margin-bottom:0px;}
+        .item-price { color:#fbbf24; font-weight:700; font-size:0.82em; margin-bottom:4px; }
+        .item-svg-container { display:flex; justify-content:center; align-items:center; padding-top:0; min-height:60px; height:60px; overflow:visible; margin-bottom:4px; }
+        .item-svg-container svg { display:block; width:50px; height:50px; max-width:50px; max-height:50px; flex-shrink:0; overflow:hidden; }
+
+        /* ── MANA BAR ── */
+        .mana-bar-row { display:flex; align-items:center; gap:6px; margin-top:5px; }
+
+        /* ── ANIMATIONS ── */
+        @keyframes levelFlash { 0%{opacity:0} 30%{opacity:1} 100%{opacity:0} }
+        @keyframes etageFlash { 0%{opacity:0} 20%{opacity:1} 80%{opacity:1} 100%{opacity:0} }
+        @keyframes shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-8px)} 40%{transform:translateX(8px)} 60%{transform:translateX(-5px)} 80%{transform:translateX(5px)} }
+        .shake { animation:shake 0.5s ease; }
+        @keyframes divineGlow { from{box-shadow:0 0 8px var(--color-inc)} to{box-shadow:0 0 20px var(--color-inc)} }
+        @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.6} }
+
+        /* ── TIER COLORS ── */
+        .tier-G { border-color:var(--color-g)!important; color:var(--color-g); }
+        .tier-F { border-color:var(--color-f)!important; color:var(--color-f); }
+        .tier-E { border-color:var(--color-e)!important; color:var(--color-e); }
+        .tier-D { border-color:var(--color-d)!important; color:var(--color-d); }
+        .tier-C { border-color:var(--color-c)!important; color:var(--color-c); }
+        .tier-B { border-color:var(--color-b)!important; color:var(--color-b); }
+        .tier-A { border-color:var(--color-a)!important; color:var(--color-a); }
+        .tier-S  { border-color:var(--color-s)!important;   color:var(--color-s);   }
+        .tier-SS { border-color:var(--color-ss)!important;  color:var(--color-ss);  }
+        .tier-SSS{ border-color:var(--color-sss)!important; color:var(--color-sss); }
+        .tier-INC{ border-color:var(--color-inc)!important; color:var(--color-inc); animation:divineGlow 1.5s ease-in-out infinite alternate; }
+
+        /* ── COMBAT OVERLAY ── */
+        .combat-overlay {
+            position:fixed; top:0; left:0; right:0; bottom:0;
+            background:rgba(2,3,8,0.99); z-index:2000;
+            display:none; padding:70px 14px 14px 14px; overflow-y:auto;
+        }
+        .combat-scene {
+            width:100%; height:200px; border-radius:var(--radius-lg);
+            border:1px solid rgba(239,68,68,0.2);
+            position:relative; display:flex; justify-content:center; align-items:center;
+            overflow:hidden; margin-bottom:12px;
+            background:radial-gradient(ellipse at 50% 80%, #0d0705 0%, #050302 100%);
+        }
+        .dungeon-bg-layer { position:absolute; inset:0; overflow:hidden; }
+        .dungeon-bg-layer::before { content:""; position:absolute; inset:0;
+            background: repeating-linear-gradient(0deg, transparent, transparent 18px, rgba(60,30,10,0.06) 19px),
+                        repeating-linear-gradient(90deg, transparent, transparent 18px, rgba(60,30,10,0.06) 19px);
+        }
+        .dungeon-bg-layer::after { content:""; position:absolute; inset:0;
+            background:radial-gradient(ellipse at 50% 100%, rgba(180,80,20,0.1) 0%, transparent 60%);
+            animation:dungeonPulse 3s ease-in-out infinite alternate;
+        }
+        @keyframes dungeonPulse { from{opacity:0.5} to{opacity:1} }
+        .combat-enemy-sprite { position:relative; z-index:5; text-align:center; }
+        .enemy-sprite-anim { animation:enemyBob 2s ease-in-out infinite alternate; display:inline-block; }
+        @keyframes enemyBob { from{transform:translateY(4px) scale(0.96);filter:drop-shadow(0 0 12px currentColor) brightness(0.9)} to{transform:translateY(-7px) scale(1.05);filter:drop-shadow(0 0 30px currentColor) brightness(1.35)} }
+        .boss-sprite-anim { animation:bossAura 1.2s ease-in-out infinite alternate; display:inline-block; }
+        @keyframes bossAura { from{transform:scale(0.94);filter:drop-shadow(0 0 12px currentColor)} to{transform:scale(1.06);filter:drop-shadow(0 0 28px currentColor) brightness(1.4)} }
+        .hit-flash { animation:hitFlash 0.45s ease; }
+@keyframes hitFlash { 0%{filter:brightness(1) saturate(1)} 20%{filter:brightness(5) saturate(0) contrast(2)} 50%{filter:brightness(0.3) saturate(0)} 100%{filter:brightness(1) saturate(1)} }
+        .dmg-float { position:absolute; font-weight:900; font-size:1.6em; pointer-events:none; z-index:50; animation:floatUp 1.1s cubic-bezier(0.2,0.8,0.4,1) forwards; text-shadow:0 0 12px currentColor; }
+        @keyframes floatUp { 0%{opacity:1;transform:translateY(0) scale(1.2)} 20%{transform:translateY(-15px) scale(1.4)} 100%{opacity:0;transform:translateY(-80px) scale(0.5)} }
+
+        .combat-turn-badge {
+            background:rgba(239,68,68,0.2); color:#f87171;
+            border:1px solid rgba(239,68,68,0.4);
+            padding:3px 10px; border-radius:4px; font-size:0.72em;
+            font-weight:700; text-transform:uppercase; letter-spacing:1px;
+            display:inline-block; margin-bottom:8px;
+        }
+        .combat-turn-badge.player-turn { background:rgba(59,130,246,0.2); color:#93c5fd; border-color:rgba(59,130,246,0.4); }
+        .combat-turn-badge.blocked { background:rgba(245,158,11,0.2); color:#fbbf24; border-color:rgba(245,158,11,0.4); }
+
+        .combat-log {
+            background:var(--bg-card); border:1px solid var(--border-subtle);
+            height:120px; overflow-y:auto; padding:8px;
+            font-family:'Courier New',monospace; font-size:0.76em;
+            color:#38bdf8; margin:10px 0; border-radius:var(--radius-md);
+        }
+        .combat-log .log-dmg { color:#f87171; }
+        .combat-log .log-heal { color:#34d399; }
+        .combat-log .log-block { color:#fbbf24; }
+        .combat-log .log-crit { color:#fb923c; font-weight:700; }
+        .combat-log .log-boss { color:#ccff00; font-weight:700; }
+        .combat-log .log-loot { color:#c4b5fd; }
+
+        .enemy-status-bar {
+            background:rgba(239,68,68,0.03);
+            padding:8px; border-radius:var(--radius-md);
+            border:1px solid rgba(239,68,68,0.2); margin-bottom:8px;
+        }
+        .player-status-bar {
+            background:rgba(59,130,246,0.03);
+            padding:8px; border-radius:var(--radius-md);
+            border:1px solid rgba(59,130,246,0.2); margin-bottom:8px;
+        }
+        .shield-bar-row { display:flex; gap:6px; margin-top:4px; align-items:center; }
+        .shield-bar-bg { background:rgba(245,158,11,0.08); border:1px solid rgba(245,158,11,0.25); height:6px; border-radius:3px; overflow:hidden; flex:1; }
+        .shield-bar-fill { background:linear-gradient(90deg,#d97706,#fbbf24); height:100%; transition:width 0.3s; }
+        .status-effects { display:flex; gap:4px; flex-wrap:wrap; margin-top:4px; }
+        .status-badge { font-size:0.6em; padding:1px 5px; border-radius:3px; font-weight:700; }
+        .status-poison { background:rgba(168,85,247,0.2); border:1px solid rgba(168,85,247,0.4); color:#c4b5fd; }
+        .status-stun   { background:rgba(251,191,36,0.2); border:1px solid rgba(251,191,36,0.4); color:#fbbf24; }
+        .status-rage   { background:rgba(239,68,68,0.2);  border:1px solid rgba(239,68,68,0.4);  color:#f87171; }
+        .status-regen  { background:rgba(16,185,129,0.2); border:1px solid rgba(16,185,129,0.4); color:#34d399; }
+
+        .combat-actions { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; }
+        .combat-actions .btn { padding:10px 6px; font-size:0.74em; }
+
+        /* ── LOOT POPUP ── */
+        .loot-popup {
+            display:none; position:fixed; top:50%; left:50%;
+            transform:translate(-50%,-50%); z-index:3000;
+            background:var(--bg-surface);
+            border:1px solid rgba(168,85,247,0.35);
+            border-radius:var(--radius-xl); padding:24px 20px;
+            min-width:280px; max-width:340px; text-align:center;
+        }
+        .loot-title {
+            font-size:1em; font-weight:700; color:#ccff00;
+            text-transform:uppercase; letter-spacing:2px; margin-bottom:14px;
+        }
+        .loot-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px; }
+        .loot-item {
+            background:var(--bg-card); border-radius:var(--radius-md);
+            padding:8px; font-size:0.78em; border:1px solid var(--border-subtle);
+            color:var(--text-secondary);
+        }
+        .loot-item.rare  { border-color:rgba(168,85,247,0.4); color:#c4b5fd; }
+        .loot-item.epic  { border-color:rgba(245,158,11,0.4); color:#fbbf24; }
+        /* ── DUNGEON ROUND BUTTONS ── */
+        .dungeon-round-btn {
+    width:44px; height:44px; border-radius:50%;
+    background:rgba(10,13,24,0.92);
+    border:1.5px solid rgba(168,85,247,0.55);
+    color:var(--text-primary); cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    backdrop-filter:blur(8px);
+    transition:all .2s;
+    box-shadow:0 0 8px rgba(168,85,247,0.3), 0 2px 12px rgba(0,0,0,0.5);
+}
+.dungeon-round-btn:hover {
+    background:rgba(168,85,247,0.25);
+    border-color:rgba(168,85,247,0.9);
+    box-shadow:0 0 18px rgba(168,85,247,0.6), 0 0 6px rgba(168,85,247,0.4);
+}
+        /* ── DUNGEON OVERLAY ── */
+        .dungeon-overlay {
+            position:fixed; inset:0; z-index:900;
+            background:rgba(0,0,0,0.7);
+            display:flex; flex-direction:column;
+            align-items:center; justify-content:flex-start;
+            padding:60px 14px 80px;
+        }
+        .dungeon-overlay > * {
+            width:100%; max-width:600px;
+        }
+        .overlay-inner {
+    background:var(--bg-surface);
+    border:1px solid var(--border-default);
+    border-radius:var(--radius-lg);
+    display:flex; flex-direction:column;
+    height:calc(100vh - 140px);
+    overflow:visible;
+    width:100%; max-width:600px;
+}
+        .overlay-header {
+            display:flex; justify-content:space-between; align-items:center;
+            padding:12px 16px;
+            border-bottom:1px solid var(--border-default);
+            font-size:0.78em; font-weight:700; text-transform:uppercase;
+            letter-spacing:1.5px; color:var(--text-secondary);
+            flex-shrink:0;
+        }
+        .overlay-close {
+            background:none; border:1px solid var(--border-default);
+            color:var(--text-secondary); border-radius:6px;
+            padding:4px 10px; cursor:pointer; font-size:0.9em;
+        }
+        /* ── SKILL TREE ── */
+        .skill-tree-viewport {
+            flex:1; overflow:hidden; cursor:grab; position:relative;
+        }
+        .skill-tree-viewport.grabbing { cursor:grabbing; }
+        .skill-tree-canvas {
+            position:absolute; transform-origin:0 0;
+            width:1400px; min-height:900px;
+        }
+        .skill-node {
+            position:absolute;
+            width:80px; text-align:center;
+            cursor:pointer;
+        }
+        .skill-node-circle {
+            width:56px; height:56px; border-radius:50%;
+            border:2px solid var(--border-default);
+            background:var(--bg-elevated);
+            display:flex; align-items:center; justify-content:center;
+            margin:0 auto 4px;
+            font-size:1.4em;
+            transition:all .25s;
+            position:relative;
+        }
+        .skill-node.unlocked .skill-node-circle {
+            border-color:#10b981;
+            background:rgba(16,185,129,0.12);
+            box-shadow:0 0 14px rgba(16,185,129,0.3);
+        }
+        .skill-node.available .skill-node-circle {
+            border-color:#3b82f6;
+            background:rgba(59,130,246,0.1);
+            box-shadow:0 0 10px rgba(59,130,246,0.25);
+        }
+        .skill-node.locked .skill-node-circle {
+            opacity:0.4; filter:grayscale(1);
+        }
+        .skill-node-name {
+            font-size:0.6em; color:var(--text-secondary);
+            line-height:1.2; margin-top:2px;
+        }
+        .skill-node-tooltip {
+            position:absolute; bottom:calc(100% + 8px); left:50%;
+            transform:translateX(-50%);
+            background:var(--bg-elevated);
+            border:1px solid var(--border-strong);
+            border-radius:8px; padding:8px 10px;
+            width:160px; font-size:0.68em;
+            color:var(--text-primary); z-index:100;
+            pointer-events:none; display:none; text-align:left;
+        }
+        .skill-node:hover .skill-node-tooltip { display:block; }
+        .skill-tree-line {
+            position:absolute; pointer-events:none;
+            background:var(--border-default);
+            transform-origin:0 50%;
+        }
+
+        /* ── COMBO BADGE ── */
+.combo-badge {
+    font-size:1em;font-weight:900;letter-spacing:2px;text-transform:uppercase;
+    border:2px solid;border-radius:8px;padding:3px 12px;background:rgba(0,0,0,0.7);
+    animation: comboPop 0.3s cubic-bezier(0.34,1.56,0.64,1) forwards;
+    text-shadow:0 0 10px currentColor;
+}
+@keyframes comboPop {
+    0%{transform:scale(0.5) translateX(-50%);opacity:0;}
+    100%{transform:scale(1) translateX(0);opacity:1;}
+}
+@keyframes elementFlash {
+    0%{opacity:0;transform:scale(0.7);}
+    30%{opacity:1;transform:scale(1.1);}
+    70%{opacity:1;transform:scale(1);}
+    100%{opacity:0;transform:scale(0.9);}
+}
+@keyframes bossGlow {
+    from { box-shadow: 0 0 25px rgba(239,68,68,0.6), 0 0 60px rgba(239,68,68,0.25), 0 0 100px rgba(239,68,68,0.1), inset 0 0 25px rgba(239,68,68,0.08); }
+    to   { box-shadow: 0 0 40px rgba(239,68,68,0.9), 0 0 80px rgba(239,68,68,0.4), 0 0 120px rgba(239,68,68,0.2), inset 0 0 35px rgba(239,68,68,0.15); }
+}
+@keyframes esquivePulse {
+    from { box-shadow:0 0 12px rgba(251,191,36,0.7), 0 0 24px rgba(251,191,36,0.3); transform:scale(1); }
+    to   { box-shadow:0 0 40px rgba(251,191,36,1), 0 0 80px rgba(251,191,36,0.6), 0 0 120px rgba(251,191,36,0.2); transform:scale(1.07); color:#fff; }
+}
+@keyframes competencePulse {
+    from { box-shadow:0 0 14px rgba(167,139,250,0.7), 0 0 28px rgba(167,139,250,0.3); }
+    to   { box-shadow:0 0 45px rgba(167,139,250,1), 0 0 90px rgba(232,121,249,0.7), 0 0 140px rgba(167,139,250,0.3); }
+}
+@keyframes hpPulse {
+    from { filter:brightness(1); box-shadow:none; }
+    to   { filter:brightness(2.5); box-shadow:0 0 20px rgba(239,68,68,1), 0 0 45px rgba(239,68,68,0.7), 0 0 80px rgba(239,68,68,0.3); }
+}
+.hp-danger { animation:hpPulse 0.4s ease-in-out infinite alternate; }
+@keyframes particule {
+    0%   { opacity:1; transform:translate(0,0) scale(1); }
+    100% { opacity:0; transform:translate(var(--px),var(--py)) scale(0.2); }
+}
+@keyframes dmgBig {
+    0%   { opacity:1; transform:translateY(0) scale(1.4); }
+    15%  { transform:translateY(-8px) scale(1.7); }
+    100% { opacity:0; transform:translateY(-90px) scale(0.6); }
+}
+@keyframes vaincuFade {
+    0%   { opacity:0; transform:translateX(-50%) scale(0.6); }
+    15%  { opacity:1; transform:translateX(-50%) scale(1.15); }
+    40%  { opacity:1; transform:translateX(-50%) scale(1); }
+    100% { opacity:0; transform:translateX(-50%) translateY(-30px) scale(0.85); }
+}
+@keyframes item3dSpin {
+    from { transform: rotateY(0deg); }
+    to   { transform: rotateY(360deg); }
+}
+@keyframes shimmerDiag { 0%{transform:translateX(-150%) rotate(35deg)} 100%{transform:translateX(350%) rotate(35deg)} }
+@keyframes cornerSpark { 0%,100%{box-shadow:0 0 0 0 currentColor} 50%{box-shadow:0 0 12px 3px currentColor} }
+@keyframes bgPulse { 0%,100%{opacity:0.04} 50%{opacity:0.15} }
+@keyframes pFloat { 0%{transform:translate(0,0);opacity:0} 10%{opacity:1} 100%{transform:translate(var(--px),var(--py));opacity:0} }
+@keyframes innerGlow { 0%,100%{box-shadow:inset 0 0 10px 2px transparent} 50%{box-shadow:inset 0 0 25px 8px #ccff0033} }
+.item-svg-container { position:relative; }
+.sp { position:absolute; top:50%; left:50%; width:5px; height:5px; border-radius:50%; animation: spFloat 2s ease-out infinite; }
+.item-card img:not(.no-spin) {
+    animation: item3dSpin 4s linear infinite;
+}
+
+.item-card img { will-change: filter; }
+.item-card img.anim-paused { animation-play-state: paused !important; }
+
+@keyframes rotateBorder { from{--angle:0deg} to{--angle:360deg} }
+@property --angle { syntax:'<angle>'; initial-value:0deg; inherits:false; }
+
+.item-card.tier-S::before, .item-card.tier-SS::before, .item-card.tier-SSS::before {
+    content:'';
+    position:absolute;
+    inset:-2px;
+    border-radius:inherit;
+    z-index:-1;
+    padding:2px;
+    animation: rotateBorder 3s linear infinite;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+}
+.item-card.tier-S::before {
+    background: conic-gradient(from var(--angle), transparent 80%, #f59e0b99, #f59e0b, #fde68a, #f59e0b, #f59e0b99, transparent);
+    filter: drop-shadow(0 0 4px #f59e0b);
+}
+.item-card.tier-SS::before {
+    background: conic-gradient(from var(--angle), transparent 10%, #ef444499, #ef4444, #fca5a5, #ef4444, #ef444499, transparent);
+    filter: drop-shadow(0 0 4px #ef4444);
+}
+.item-card.tier-SSS::before {
+    background: conic-gradient(from var(--angle), transparent 80%, #ccff0099, #ccff00, #eeff55, #ccff00, #ccff0099, transparent);
+    filter: drop-shadow(0 0 15px #ccff00);
+    animation-duration: 2s;
+}
+
+@keyframes elemFeu     { 0%,100%{filter:drop-shadow(0 0 3px #f97316)} 50%{filter:drop-shadow(0 0 8px #f97316) drop-shadow(0 0 4px #fbbf24)} }
+@keyframes elemGlace   { 0%,100%{filter:drop-shadow(0 0 3px #38bdf8)} 50%{filter:drop-shadow(0 0 8px #38bdf8) drop-shadow(0 0 4px #7dd3fc)} }
+@keyframes elemPhysique{ 0%,100%{filter:drop-shadow(0 0 2px #94a3b8)} 50%{filter:drop-shadow(0 0 6px #94a3b8)} }
+@keyframes elemVent    { 0%,100%{filter:drop-shadow(0 0 3px #86efac)} 50%{filter:drop-shadow(0 0 8px #86efac) drop-shadow(0 0 4px #bbf7d0)} }
+@keyframes elemAbyssal { 0%,100%{filter:drop-shadow(0 0 3px #7c3aed)} 50%{filter:drop-shadow(0 0 8px #7c3aed) drop-shadow(0 0 4px #a78bfa)} }
+@keyframes elemNoire   { 0%,100%{filter:drop-shadow(0 0 3px #ccff00)} 50%{filter:drop-shadow(0 0 8px #ccff00) drop-shadow(0 0 4px #eeff55)} }
+
+
+.item-card:hover img {
+    animation-duration: 1.2s;
+}
+
+.stat-row:hover { background:rgba(255,255,255,0.04); }
+.stat-row:hover div { border-color:#374151 !important; background:rgba(255,255,255,0.03); }
+
+@keyframes shimmerSSS {
+    0%   { box-shadow: 0 0 8px rgba(204,255,0,0.2); border-color:#ccff00; }
+    50%  { box-shadow: 0 0 22px rgba(204,255,0,0.6), 0 0 40px rgba(204,255,0,0.2); border-color:#eeff55; }
+    100% { box-shadow: 0 0 8px rgba(204,255,0,0.2); border-color:#ccff00; }
+}
+
+@keyframes bourseUrgent {
+    0%   { opacity:1; }
+    50%  { opacity:1; }
+    75%  { opacity:0.4; }
+    100% { opacity:1; }
+}
+
+    </style>
+</head>
+<script type="module" src="firebase.js"></script>
+<body>
+ 
+<div class="header-status">
+    <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">
+        <div class="gold-display" id="goldDisplay">0 <img src='images/coin.png' style='width:16px;height:16px;object-fit:contain;transform:translateY(10px)'/></div>
+        <div class="gold-display" id="tokenDisplay">0 <img src='images/coin3.png' style='width:16px;height:16px;object-fit:contain;vertical-align:middle;'/></div>
+        <div class="gold-display" id="swordTokenDisplay">0 <img src='images/coin2.png' style='width:16px;height:16px;object-fit:contain;vertical-align:middle;'/></div>
+    </div>
+    <button id="btnAuth" onclick="window.loginGoogle && window.loginGoogle()" style="background:#1f2937;border:1px solid #374151;color:white;padding:5px 10px;border-radius:8px;font-size:0.7em;cursor:pointer;white-space:nowrap;display:none;">🔑 Connexion</button>
+<div style="position:relative;display:inline-block;">
+    <button id="menu-settings-btn" onclick="toggleSettingsMenu()" style="background:#1f2937;border:1px solid #374151;color:white;width:50px;height:25px;padding:0;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;">
+    <img src="images/parametres.png" style="width:50px;height:25px;object-fit:contain;"/>
+</button>
+    <div id="settings-menu" style="display:none;position:absolute;top:36px;right:0;background:#0d1117;border:1px solid #374151;border-radius:10px;padding:6px;min-width:180px;z-index:1000;box-shadow:0 8px 24px rgba(0,0,0,0.6);">
+        <div style="padding:6px 8px;">
+            <button id="btnAuthMenu" onclick="window.loginGoogle && window.loginGoogle()" style="width:100%;background:#1f2937;border:1px solid #374151;color:white;padding:8px 10px;border-radius:8px;font-size:0.78em;cursor:pointer;">🔑 Connexion</button>
+        </div>
+        <div style="border-top:1px solid #1f2937;margin:4px 0;"></div>
+        <div onclick="switchTab('principal',document.querySelector('.nav-btn'));toggleSettingsMenu()" style="padding:8px 12px;border-radius:7px;cursor:pointer;font-size:0.78em;color:#e2e8f0;display:flex;align-items:center;gap:8px;" onmouseover="this.style.background='#1f2937'" onmouseout="this.style.background='transparent'">👤 Profil</div>
+        <div onclick="switchTab('classement',null);toggleSettingsMenu()" style="padding:8px 12px;border-radius:7px;cursor:pointer;font-size:0.78em;color:#e2e8f0;display:flex;align-items:center;gap:8px;" onmouseover="this.style.background='#1f2937'" onmouseout="this.style.background='transparent'">🏆 Classement</div>
+        <div onclick="switchTab('guilde',null);toggleSettingsMenu()" style="padding:8px 12px;border-radius:7px;cursor:pointer;font-size:0.78em;color:#e2e8f0;display:flex;align-items:center;gap:8px;" onmouseover="this.style.background='#1f2937'" onmouseout="this.style.background='transparent'">⚔️ Guilde</div>
+        <div onclick="document.getElementById('credits-modal').style.display='flex';toggleSettingsMenu()" style="padding:8px 12px;border-radius:7px;cursor:pointer;font-size:0.78em;color:#e2e8f0;display:flex;align-items:center;gap:8px;" onmouseover="this.style.background='#1f2937'" onmouseout="this.style.background='transparent'">✨ Crédits</div>
+        <div style="border-top:1px solid #1f2937;margin:4px 0;"></div>
+        <div onclick="window.resetCompletCloud && window.resetCompletCloud()" style="padding:8px 12px;border-radius:7px;cursor:pointer;font-size:0.78em;color:#ef4444;display:flex;align-items:center;gap:8px;" onmouseover="this.style.background='#1f2937'" onmouseout="this.style.background='transparent'">🗑️ Réinitialiser</div>    </div>
+</div>
+    </div>
+
+ 
+<div class="container">
+ 
+    <!-- MODULE 1 — PRINCIPAL -->
+    <div id="panel-principal" class="app-panel active">
+        <div class="window window-main" style="margin-top:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+                <h1>[ STATUT DU MONARQUE ]</h1>
+                <div id="jokerDisplay" style="font-size:0.8em;color:#a855f7;font-weight:bold;">⚔️ Système Actif</div>
+            </div>
+            <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;">
+                <div id="rankDisplay" style="font-size:2em;font-weight:800;letter-spacing:1px;">RANG F</div>
+                <div id="rangSuffixDisplay" style="font-size:1.4em;font-weight:700;opacity:0.7;line-height:1;align-self:center;margin-left:-4px;"></div>
+            </div>
+            <div id="reputationDisplay" style="font-size:0.8em;font-weight:600;margin-top:2px;"></div>
+
+            <!-- Barre de progression de rang -->
+            <div style="margin:10px 0 4px 0;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                    <span style="font-size:0.65em;color:#ffffff;text-transform:uppercase;letter-spacing:1px;">Progression rang</span>
+                    <span id="rangPctLabel" style="font-size:0.65em;color:#bec5ce;font-weight:600;"></span>
+                </div>
+                <div class="rang-bar-container" style="position:relative;">
+                    <div id="rangBar" class="rang-bar-fill" style="width:0%;"></div>
+                    <!-- Marqueurs 25% et 75% -->
+                    <div style="position:absolute;top:0;left:25%;width:3px;height:100%;background:rgba(255,255,255,0.25);"></div>
+                    <div style="position:absolute;top:0;left:75%;width:1px;height:100%;background:rgba(255,255,255,0.25);"></div>
+                </div>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;margin:10px 0 4px 0;font-size:0.82em;">
+                <span style="color:#94a3b8;"><strong style="color:#f1f5f9;">Nv.</strong> <span id="lvlDisplay">1</span></span>
+                <span style="color:#94a3b8;">Fatigue : <span id="fatigueDisplay" style="font-weight:700;">0</span>/100</span>
+            </div>
+            <div class="xp-bar-container"><div id="xpBar" class="xp-bar"></div></div>
+            <div id="xpLabel" style="font-size:0.65em;color:#475569;text-align:right;margin-top:2px;"></div>
+            <div class="effets-box" style="margin-top:12px;">
+                <div style="font-size:0.7em;font-weight:bold;color:#6b7280;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">⚡ Effets Actifs</div>
+                <div id="effetsActifsBox"></div>
+            </div>
+        </div>
+        <div class="window window-main" style="border-color:#1f2937;">
+            <h1>[ ATTRIBUTS DU CHASSEUR ]</h1>
+            <table class="stat-table">
+    <tr style="background:rgba(255,255,255,0.02);"><td>🎁 Points Reliquats</td><td><span id="stat_points" style="color:#ccff00;font-weight:bold;">0</span></td></tr>
+    <tr class="stat-row"><td colspan="2" style="padding:0;"><div style="border:2px solid #1e293b;border-radius:8px;padding:6px 10px;margin:2px 0;display:flex;justify-content:space-between;align-items:center;position:relative;"><span>❤️ PV Maximaux</span><span style="display:flex;align-items:center;gap:6px;"><span id="stat_max_hp" class="stat-value">100</span><button class="btn-plus" onclick="attribuerPoint('maxHp')">+</button><span onclick="toggleStatDesc('desc_maxHp',event)" style="cursor:pointer;min-width:18px;height:18px;border-radius:50%;border:2px solid #6b7280;color:#6b7280;font-size:0.65em;display:flex;align-items:center;justify-content:center;">?</span></span><div id="desc_maxHp" style="display:none;position:absolute;right:0;top:-10px;transform:translateY(-100%);background:linear-gradient(135deg,#1e293b,#0f172a);border:2px solid #374151;border-radius:10px;padding:12px 14px;font-size:0.72em;color:#9ca3af;z-index:10;max-width:240px;line-height:1.6;box-shadow:0 4px 20px rgba(0,0,0,0.5);"><div style="font-weight:bold;color:#e2e8f0;margin-bottom:6px;">❤️ PV Maximaux</div><div style="border-top:1px solid #374151;margin-bottom:8px;"></div>Vos points de vie maximum. À 0, vous êtes expulsé du donjon.<div style="position:absolute;bottom:-6px;right:14px;width:10px;height:10px;background:#1e293b;border-right:1px solid #374151;border-bottom:1px solid #374151;transform:rotate(45deg);"></div></div></div></td></tr>
+<tr class="stat-row"><td colspan="2" style="padding:0;"><div style="border:2px solid #1e293b;border-radius:8px;padding:6px 10px;margin:2px 0;display:flex;justify-content:space-between;align-items:center;position:relative;"><span>⚔️ Force (FOR)</span><span style="display:flex;align-items:center;gap:6px;"><span id="stat_force" class="stat-value">10</span><button class="btn-plus" onclick="attribuerPoint('force')">+</button><span onclick="toggleStatDesc('desc_force',event)" style="cursor:pointer;min-width:18px;height:18px;border-radius:50%;border:2px solid #6b7280;color:#6b7280;font-size:0.65em;display:flex;align-items:center;justify-content:center;">?</span></span><div id="desc_force" style="display:none;position:absolute;right:0;top:-10px;transform:translateY(-100%);background:linear-gradient(135deg,#1e293b,#0f172a);border:2px solid #374151;border-radius:10px;padding:12px 14px;font-size:0.72em;color:#9ca3af;z-index:10;max-width:240px;line-height:1.6;box-shadow:0 4px 20px rgba(0,0,0,0.5);"><div style="font-weight:bold;color:#e2e8f0;margin-bottom:6px;">⚔️ Force</div><div style="border-top:1px solid #374151;margin-bottom:8px;"></div>Augmente les dégâts physiques (×1.0). Bonus réduit sur armes élémentaires (×0.5).<div style="position:absolute;bottom:-6px;right:14px;width:10px;height:10px;background:#1e293b;border-right:1px solid #374151;border-bottom:1px solid #374151;transform:rotate(45deg);"></div></div></div></td></tr>
+<tr class="stat-row"><td colspan="2" style="padding:0;"><div style="border:2px solid #1e293b;border-radius:8px;padding:6px 10px;margin:2px 0;display:flex;justify-content:space-between;align-items:center;position:relative;"><span>🧠 Intelligence (INT)</span><span style="display:flex;align-items:center;gap:6px;"><span id="stat_intelligence" class="stat-value">10</span><button class="btn-plus" onclick="attribuerPoint('intelligence')">+</button><span onclick="toggleStatDesc('desc_intelligence',event)" style="cursor:pointer;min-width:18px;height:18px;border-radius:50%;border:2px solid #6b7280;color:#6b7280;font-size:0.65em;display:flex;align-items:center;justify-content:center;">?</span></span><div id="desc_intelligence" style="display:none;position:absolute;right:0;top:-10px;transform:translateY(-100%);background:linear-gradient(135deg,#1e293b,#0f172a);border:2px solid #374151;border-radius:10px;padding:12px 14px;font-size:0.72em;color:#9ca3af;z-index:10;max-width:240px;line-height:1.6;box-shadow:0 4px 20px rgba(0,0,0,0.5);"><div style="font-weight:bold;color:#e2e8f0;margin-bottom:6px;">🧠 Intelligence</div><div style="border-top:1px solid #374151;margin-bottom:8px;"></div>Augmente les dégâts élémentaires (×1.0). Réduit les dégâts magiques reçus. Recharge le mana par attaque.<div style="position:absolute;bottom:-6px;right:14px;width:10px;height:10px;background:#1e293b;border-right:1px solid #374151;border-bottom:1px solid #374151;transform:rotate(45deg);"></div></div></div></td></tr>
+<tr class="stat-row"><td colspan="2" style="padding:0;"><div style="border:2px solid #1e293b;border-radius:8px;padding:6px 10px;margin:2px 0;display:flex;justify-content:space-between;align-items:center;position:relative;"><span>⚡ Vitesse (VIT)</span><span style="display:flex;align-items:center;gap:6px;"><span id="stat_vitesse" class="stat-value">10</span><button class="btn-plus" onclick="attribuerPoint('vitesse')">+</button><span onclick="toggleStatDesc('desc_vitesse',event)" style="cursor:pointer;min-width:18px;height:18px;border-radius:50%;border:2px solid #6b7280;color:#6b7280;font-size:0.65em;display:flex;align-items:center;justify-content:center;">?</span></span><div id="desc_vitesse" style="display:none;position:absolute;right:0;top:-10px;transform:translateY(-100%);background:linear-gradient(135deg,#1e293b,#0f172a);border:2px solid #374151;border-radius:10px;padding:12px 14px;font-size:0.72em;color:#9ca3af;z-index:10;max-width:240px;line-height:1.6;box-shadow:0 4px 20px rgba(0,0,0,0.5);"><div style="font-weight:bold;color:#e2e8f0;margin-bottom:6px;">⚡ Vitesse</div><div style="border-top:1px solid #374151;margin-bottom:8px;"></div>Accélère la barre d'attaque. À haute VIT, chance de contre-attaque à 50% des dégâts.<div style="position:absolute;bottom:-6px;right:14px;width:10px;height:10px;background:#1e293b;border-right:1px solid #374151;border-bottom:1px solid #374151;transform:rotate(45deg);"></div></div></div></td></tr>
+<tr class="stat-row"><td colspan="2" style="padding:0;"><div style="border:2px solid #1e293b;border-radius:8px;padding:6px 10px;margin:2px 0;display:flex;justify-content:space-between;align-items:center;position:relative;"><span>🏃 Endurance (END)</span><span style="display:flex;align-items:center;gap:6px;"><span id="stat_endurance" class="stat-value">10</span><button class="btn-plus" onclick="attribuerPoint('endurance')">+</button><span onclick="toggleStatDesc('desc_endurance',event)" style="cursor:pointer;min-width:18px;height:18px;border-radius:50%;border:2px solid #6b7280;color:#6b7280;font-size:0.65em;display:flex;align-items:center;justify-content:center;">?</span></span><div id="desc_endurance" style="display:none;position:absolute;right:0;top:-10px;transform:translateY(-100%);background:linear-gradient(135deg,#1e293b,#0f172a);border:1px solid #374151;border-radius:10px;padding:12px 14px;font-size:0.72em;color:#9ca3af;z-index:10;max-width:240px;line-height:1.6;box-shadow:0 4px 20px rgba(0,0,0,0.5);"><div style="font-weight:bold;color:#e2e8f0;margin-bottom:6px;">🏃 Endurance</div><div style="border-top:1px solid #374151;margin-bottom:8px;"></div>Augmente la chance d'esquive et réduit les dégâts physiques reçus en permanence.<div style="position:absolute;bottom:-6px;right:14px;width:10px;height:10px;background:#1e293b;border-right:1px solid #374151;border-bottom:1px solid #374151;transform:rotate(45deg);"></div></div></div></td></tr>
+<tr class="stat-row"><td colspan="2" style="padding:0;"><div style="border:2px solid #1e293b;border-radius:8px;padding:6px 10px;margin:2px 0;display:flex;justify-content:space-between;align-items:center;position:relative;"><span>👁️ Perception (PER)</span><span style="display:flex;align-items:center;gap:6px;"><span id="stat_perception" class="stat-value">10</span><button class="btn-plus" onclick="attribuerPoint('perception')">+</button><span onclick="toggleStatDesc('desc_perception',event)" style="cursor:pointer;min-width:18px;height:18px;border-radius:50%;border:2px solid #6b7280;color:#6b7280;font-size:0.65em;display:flex;align-items:center;justify-content:center;">?</span></span><div id="desc_perception" style="display:none;position:absolute;right:0;top:-10px;transform:translateY(-100%);background:linear-gradient(135deg,#1e293b,#0f172a);border:1px solid #374151;border-radius:10px;padding:12px 14px;font-size:0.72em;color:#9ca3af;z-index:10;max-width:240px;line-height:1.6;box-shadow:0 4px 20px rgba(0,0,0,0.5);"><div style="font-weight:bold;color:#e2e8f0;margin-bottom:6px;">👁️ Perception</div><div style="border-top:1px solid #374151;margin-bottom:8px;"></div>Augmente la chance de coup critique et leur multiplicateur (courbe racine carrée).<div style="position:absolute;bottom:-6px;right:14px;width:10px;height:10px;background:#1e293b;border-right:1px solid #374151;border-bottom:1px solid #374151;transform:rotate(45deg);"></div></div></div></td></tr>
+</table>
+<div id="statDescBox" style="display:none;margin-top:8px;padding:10px;background:#0b1120;border:1px solid #1e3a5f;border-radius:8px;font-size:0.78em;color:#9ca3af;"></div>
+        </div>
+        <div class="window window-main">
+            <h1>[ QUÊTE JOURNALIÈRE ]</h1>
+            <div class="quest-box" id="dailyQuestDisplay"></div>
+            <button class="btn btn-gold btn-block" id="btnRoulette" onclick="lancerRoulette3Choix()">Tourner la Roulette</button>
+            <button class="btn btn-block" id="btnValider" onclick="validerQueteQuotidienne()">Entraînement terminé</button>
+        </div>
+        <div class="window window-secondary">
+            <h1>[ REQUÊTES SECONDAIRES ]</h1>
+            <p style="font-size:0.75em;color:#a855f7;margin-top:-8px;">⚠️ Chaque mission consomme +5 Fatigue.</p>
+            <div id="subQuestsContainer"></div>
+        </div>
+        <button onclick="forcerResetComplet()" style="background:none;border:none;color:#27314f;font-size:0.7em;width:100%;cursor:pointer;margin-top:20px;">[ RÉINITIALISATION FORCÉE ]</button>
+    </div>
+ 
+    <!-- BOURSE — Boutique standard + Exclusifs rotatifs + Vendre -->
+    <div id="panel-bourse" class="app-panel" style="overflow:hidden;">
+        <div style="display:flex;gap:6px;padding:14px 0 0 0;margin-bottom:-1px;position:relative;z-index:1;">
+            <button id="tab-boutique-btn" onclick="switchBourseTab('boutique')"
+                style="flex:1;padding:10px 6px;border:1px solid rgba(67,100,247,0.5);border-bottom:none;border-radius:10px 10px 0 0;font-size:0.7em;font-weight:bold;cursor:pointer;background:linear-gradient(160deg,#0a1a4a,#1a3aaa);color:#a8c4ff;letter-spacing:0.03em;transition:all .2s;">
+                🏪<br>Boutique
+            </button>
+            <button id="tab-exclu-btn" onclick="switchBourseTab('exclu')"
+                style="flex:1;padding:10px 6px;border:1px solid rgba(245,158,11,0.3);border-bottom:none;border-radius:10px 10px 0 0;font-size:0.7em;font-weight:bold;cursor:pointer;background:rgba(15,10,5,0.8);color:#6b7280;letter-spacing:0.03em;transition:all .2s;">
+                ⭐<br>Exclusifs
+            </button>
+            
+<button id="tab-familiers-btn" onclick="switchBourseTab('familiers')"
+    style="flex:1;padding:10px 6px;border:1px solid rgba(168,85,247,0.3);border-bottom:none;border-radius:10px 10px 0 0;font-size:0.7em;font-weight:bold;cursor:pointer;background:rgba(10,5,15,0.8);color:#6b7280;letter-spacing:0.03em;transition:all .2s;">
+    🐉<br>Familiers
+</button>
+<button id="tab-inventaire-btn" onclick="switchBourseTab('inventaire')"
+    style="flex:1;padding:10px 6px;border:1px solid rgba(168,85,247,0.3);border-bottom:none;border-radius:10px 10px 0 0;font-size:0.7em;font-weight:bold;cursor:pointer;background:rgba(10,5,15,0.8);color:#6b7280;letter-spacing:0.03em;transition:all .2s;">
+    🎒<br>Inventaire
+</button>
+        </div>
+        <!-- Boutique de base -->
+        <div id="bourse-boutique" style="display:block;">
+            <div class="window" style="border-radius:0 12px 12px 12px;">
+                <h1>[ MARCHAND DU SYSTÈME ]</h1>
+                <p style="font-size:0.8em;color:#9ca3af;margin-top:-5px;">Équipements et potions de base.</p>
+                <div id="sortedShopContainer"></div>
+            </div>
+        </div>
+        <!-- Items exclusifs rotatifs -->
+        <div id="bourse-exclu" style="display:none;">
+            <div class="window" style="border-color:#f59e0b;border-radius:0 12px 12px 12px;">
+                <h1 style="color:#f59e0b;">[ BOURSE DES CHASSEURS ]</h1>
+                <p style="font-size:0.72em;color:#9ca3af;margin-top:-5px;">50 articles exclusifs. 20 affichés, rotation de 5 items toutes les 4h.</p>
+                <div id="bourseExclusifContainer"></div>
+            </div>
+        </div>
+        <!-- Vendre ses items -->
+        
+        <div id="bourse-familiers" style="display:none;">
+    <div class="window" style="border-color:#a855f7;border-radius:0 12px 12px 12px;">
+        <h1 style="color:#a855f7;">[ INVOCATIONS ]</h1>
+        <p style="font-size:0.72em;color:#9ca3af;margin-top:-5px;">Invoquez des familiers en combat. Un seul équipé à la fois.</p>
+        <div id="familiersContainer"></div>
+    </div>
+</div>
+    </div>
+
+    <!-- Inventaire (Sac à dos) -->
+        <div id="bourse-inventaire" style="display:none;max-height:calc(100vh - 140px);overflow-y:auto;">
+    <div class="window" style="border-color:#a855f7;border-radius:0 12px 12px 12px;padding-bottom:8px;">
+        <!-- Slots équipement -->
+         <div id="gearSlotsContainer" style="margin-bottom:12px;"></div>
+        <!-- Slots potions -->
+        <div id="potionSlotsContainer" style="display:none;"></div>
+        <div id="buffsEquipContentInv" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;"></div>
+        <!-- Sous-onglets -->
+        <div style="display:flex;gap:6px;margin-bottom:10px;">
+            <button id="inv-tab-equip-btn" onclick="switchInvTab('equip')" style="flex:1;padding:7px;border-radius:8px;border:1px solid #a855f7;background:#1a0a2e;color:#d8b4fe;font-size:0.72em;font-weight:bold;cursor:pointer;">⚔️ Équipement</button>
+            <button id="inv-tab-util-btn" onclick="switchInvTab('util')" style="flex:1;padding:7px;border-radius:8px;border:1px solid #374151;background:#0a0d18;color:#6b7280;font-size:0.72em;font-weight:bold;cursor:pointer;">🧪 Utilisables</button>
+        </div>
+        <div id="inv-equip" class="inventory-grid" style="align-items:start;"></div>
+        <div id="inv-util" class="inventory-grid" style="display:none;align-items:start;"></div>
+    </div>
+</div>
+    <!-- MODULE 3 — DONJONS & CARTE -->
+    <div id="panel-donjons" class="app-panel">
+        <div id="biome-selector">
+            
+        <div class="window">
+            <h1>[ PORTAILS — ZONES D'EXPLORATION ]</h1>
+            <p style="font-size:0.78em;color:#94a3b8;margin-top:-5px;">Choisissez une zone pour y explorer les portails actifs.</p>
+            <div id="biome-list" style="display:flex;flex-direction:column;gap:10px;margin-top:10px;"></div>
+        </div>
+        <div style="margin-top:10px;display:flex;flex-direction:column;align-items:center;gap:8px;">
+            <button class="btn" onclick="event.stopPropagation();toggleOverlay('overlay-bestiaire')" style="width:80%;padding:12px;font-size:0.85em;border-color:#a855f7;color:#a855f7;">📖 Bestiaire</button>
+            <button class="btn" onclick="event.stopPropagation();toggleOverlay('overlay-journal')" style="width:80%;padding:12px;font-size:0.85em;border-color:#f59e0b;color:#f59e0b;">⚔️ Journal de combat</button>
+        </div>
+        </div>
+        <div id="biome-map" style="display:none;">
+        <div class="window" style="padding:8px 8px 4px 8px;">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+                <button onclick="retourBiomes()" style="background:rgba(255,255,255,0.07);border:1px solid var(--border-default);color:var(--text-primary);border-radius:8px;padding:6px 12px;font-size:0.8em;cursor:pointer;">← Zones</button>
+                <h1 id="biome-map-title" style="margin:0;font-size:0.9em;flex:1;">[ FORÊT PRIMAIRE ]</h1>
+            </div>
+            <div class="map-viewport" id="mapViewport">
+                <div class="map-content" id="mapContent"></div>
+            </div>
+        </div>
+        </div>
+        <div class="window window-secondary" id="portalDetailsBox" style="display:none;">
+            <h1 id="pDetailsTitle">[ DONJON DÉTECTÉ ]</h1>
+            <table class="stat-table" style="font-size:0.85em;">
+                <tr><td>Rang du Portail :</td><td id="pDetailsRang" class="stat-value">-</td></tr>
+                <tr><td>Émanation de Mana :</td><td id="pDetailsMana" style="color:#ccff00;font-weight:bold;">-</td></tr>
+                <tr><td>Instabilité du Portail :</td><td id="pDetailsInstab" style="color:#a855f7;font-weight:bold;">-</td></tr>
+                <tr><td>Estimation Danger :</td><td id="pDetailsDanger" style="color:#ef4444;">-</td></tr>
+                <tr><td>Récompense estimée :</td><td id="pDetailsReward" style="color:#eab308;">-</td></tr>
+            </table>
+            <button class="btn btn-danger btn-block" id="btnEnterDungeon">🔴 Franchir la porte du Donjon</button>
+        </div>
+        <div style="display:none;">
+    <div class="equipment-grid">
+        <div class="gear-slot" id="slot-arme"><div id="gear-img-arme"></div><div id="gear-txt-arme">Vide</div></div>
+        <div class="gear-slot" id="slot-armure"><div id="gear-img-armure"></div><div id="gear-txt-armure">Vide</div></div>
+        <div class="gear-slot" id="slot-bouclier"><div id="gear-img-bouclier"></div><div id="gear-txt-bouclier">Vide</div></div>
+        <div class="gear-slot" id="slot-pierre"><div id="gear-img-pierre"></div><div id="gear-txt-pierre">Vide</div></div>
+        <div class="gear-slot" id="slot-anneau"><div id="gear-img-anneau"></div><div id="gear-txt-anneau">Vide</div></div>
+    </div>
+    <div id="slotsEquipDisplay"></div>
+    <div id="buffsEquipContent"></div>
+    <div id="i
+    nventoryContainerDonjon"></div>
+</div>
+    </div>
+    
+
+<!-- BOUTONS RONDS DONJONS (visibles seulement sur panel-donjons) -->
+<div id="dungeon-side-btns" style="display:none;position:fixed;left:12px;top:70px;z-index:500;flex-direction:column;gap:8px;">
+    <button class="dungeon-round-btn" onclick="toggleOverlay('overlay-outils')" title="Arbre de Compétences">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="22" height="22">
+            <circle cx="12" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/>
+            <path d="M12 7v4M12 11l-5 6M12 11l5 6"/>
+        </svg>
+    </button>
+    onclick="toggleOverlay('overlay-outils');switchOutilTab('forge')"
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="22" height="22">
+            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94L5.77 21.09a2.12 2.12 0 1 1-3-3l7.88-7.77a6 6 0 0 1 7.95-7.95z"/>
+        </svg>
+    </button>
+</div>
+<div id="dungeon-side-btns-right" style="display:none;position:fixed;right:12px;top:70px;z-index:500;flex-direction:column;gap:8px;">
+    <button class="dungeon-round-btn" onclick="toggleOverlay('overlay-journal')" title="Journal">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="22" height="22">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+            <path d="M8 7h8M8 11h6"/>
+        </svg>
+    </button>
+    <button class="dungeon-round-btn" onclick="toggleOverlay('overlay-bestiaire')" title="Bestiaire">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="22" height="22">
+            <path d="M8 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8l-3-5z"/>
+            <path d="M15 3v5h5M12 12l-3 3 3 3M16 15h-4"/>
+        </svg>
+    </button>
+</div>
+
+<!-- OVERLAY SKILLS — Arbre pannable -->
+<div id="overlay-outils" class="dungeon-overlay" style="display:none;">
+    <div class="overlay-inner">
+        
+        <div style="display:flex;gap:6px;padding:10px 12px 0;flex-shrink:0;">
+            <button id="outil-tab-skills-btn" onclick="switchOutilTab('skills')" style="flex:1;padding:8px;border-radius:8px 8px 0 0;border:1px solid #818cf8;border-bottom:none;background:#1a0a2e;color:#a5b4fc;font-size:0.72em;font-weight:bold;cursor:pointer;">⚡ Compétences</button>
+            <button id="outil-tab-forge-btn" onclick="switchOutilTab('forge')" style="flex:1;padding:8px;border-radius:8px 8px 0 0;border:1px solid #374151;border-bottom:none;background:#0a0d18;color:#6b7280;font-size:0.72em;font-weight:bold;cursor:pointer;">⚒️ Forge</button>
+        </div>
+        <div style="overflow-y:auto;flex:1;padding:12px;border-top:2px solid #818cf8;" id="outil-content">
+            <div id="outil-skills"><div id="competencesContainer"></div></div>
+            <div id="outil-forge" style="display:none;">
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;padding:8px;background:#0f172a;border-radius:8px;">
+        <span id="pierresFeuForge"  style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);color:#f87171;padding:3px 7px;border-radius:20px;font-size:0.8em;">🔥 0</span>
+        <span id="pierresGlaceForge" style="background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.3);color:#93c5fd;padding:3px 7px;border-radius:20px;font-size:0.8em;">❄️ 0</span>
+        <span id="pierresFoudreForge" style="background:rgba(250,204,21,0.1);border:1px solid rgba(250,204,21,0.3);color:#fde047;padding:3px 7px;border-radius:20px;font-size:0.8em;">⚡ 0</span>
+        <span id="pierresAmelioForge" style="background:rgba(168,85,247,0.1);border:1px solid rgba(168,85,247,0.3);color:#c4b5fd;padding:3px 7px;border-radius:20px;font-size:0.8em;">✨ 0</span>
+    </div>
+    <div id="forge-slot"></div>
+</div>
+        </div>
+    </div>
+</div>
+
+<div id="overlay-journal" class="dungeon-overlay" style="display:none;">
+    <div class="overlay-inner">
+        <div class="overlay-header">
+            <button onclick="toggleOverlay('overlay-journal')" class="overlay-close">← Retour</button>
+            <span>📖 JOURNAL</span>
+            <button onclick="toggleOverlay('overlay-journal')" class="overlay-close">✕</button>
+        </div>
+        <div id="journal-slot" style="overflow-y:auto;flex:1;padding:12px;"></div>
+    </div>
+</div>
+
+<div id="overlay-bestiaire" class="dungeon-overlay" style="display:none;">
+    <div class="overlay-inner">
+        <div class="overlay-header">
+            <button onclick="toggleOverlay('overlay-bestiaire')" class="overlay-close">← Retour</button>
+            <span>📜 BESTIAIRE</span>
+            <button onclick="toggleOverlay('overlay-bestiaire')" class="overlay-close">✕</button>
+        </div>
+        <div id="bestiaire-slot" style="overflow-y:auto;flex:1;padding:12px;"></div>
+    </div>
+</div>
+
+<!-- Containers réels pour craft/journal/bestiaire (cachés, déplacés dans overlays) -->
+    <div id="craftContainer" style="padding-top:5px;display:none;"></div>
+    <div id="journalContainer" style="padding-top:5px;display:none;"></div>
+    <div id="bestiaireContainer" style="padding-top:5px;display:none;"></div>
+
+ 
+<!-- COMBAT OVERLAY -->
+<div class="combat-overlay" id="combatOverlay">
+    <div class="window window-combat" id="combatBox" style="max-width:550px;margin:0 auto;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+            <h1 id="combatDungeonTitle" style="font-size:0.9em;">[ DONJON ]</h1>
+            <span id="combatWaveCounter" style="color:#ccff00;font-weight:bold;font-size:0.9em;">1/3</span>
+            <button id="btnRetourTutoriel" onclick="quitterCombatMode(false)" style="display:none;padding:4px 10px;background:#1f2937;border:1px solid #374151;color:#9ca3af;border-radius:8px;font-size:0.7em;cursor:pointer;">← Retour</button>
+        </div>
+ 
+        <!-- Scène de combat -->
+        <div id="tutorielZone" style="display:none;margin-bottom:8px;"></div>
+        <div style="position:relative;">
+            <!-- HP ennemi AU DESSUS de la scène -->
+            <div style="padding:4px 8px 4px 8px;background:rgba(239,68,68,0.06);border:1px solid rgba(239,68,68,0.2);border-bottom:none;border-radius:8px 8px 0 0;">
+                <div style="display:flex;align-items:center;gap:8px;font-size:0.78em;font-weight:bold;color:#ef4444;">
+                    <span id="enemyName" style="flex:1;">Créature</span>
+                    <div style="flex:2;background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.35);border-radius:4px;height:8px;overflow:hidden;">
+                        <div id="enemyHpBarTop" style="height:100%;width:100%;background:linear-gradient(90deg,#dc2626,#f87171);transition:width 0.3s;"></div>
+                    </div>
+                    <span id="enemyHpText" style="white-space:nowrap;">100/100 HP</span>
+                </div>
+                <div class="hp-bar-bg" style="border-color:#ef4444;height:6px;margin-top:3px;">
+                    <div id="enemyHpBar" class="hp-bar-fill" style="background:linear-gradient(90deg,#dc2626,#f87171);width:100%;"></div>
+                </div>
+                <div style="display:flex;justify-content:space-between;margin-top:2px;">
+                    <div id="enemyTypeBadge" style="font-size:0.6em;color:#9ca3af;text-transform:uppercase;">Type : -</div>
+                    <div id="enemyStatusEffects" class="status-effects"></div>
+                </div>
+            </div>
+
+            <!-- Scène sprite -->
+            <div class="combat-scene" id="combatScene" style="border-radius:0;">
+                <div class="dungeon-bg-layer"></div>
+                <div class="combat-enemy-sprite" id="enemySpriteContainer">
+                    <div class="enemy-sprite-anim" id="enemySvgWrapper">
+                        <svg viewBox="0 0 24 24" width="80" height="80" fill="currentColor"><path d="M12 2c-4.97 0-9 4.03-9 9 0 2.12.74 4.07 1.97 5.61L3.35 19.4c-.39.39-.39 1.02 0 1.41.39.39 1.02.39 1.41 0l2.79-2.79C9.02 18.64 10 19 12 19s1.98-.36 3.45-.98l2.79 2.79c.39.39 1.02.39 1.41 0 .39-.39.39-1.02 0-1.41l-1.62-1.62C19.26 15.07 20 13.12 20 11c0-4.97-4.03-9-9-9zm-2 11c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm4 0c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1z"/></svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bloc sous la scène : PV joueur + barre vitesse + AP -->
+            <div style="background:rgba(15,18,32,0.95);border:1px solid rgba(255,255,255,0.08);border-top:none;border-radius:0 0 8px 8px;padding:6px 8px;">
+
+                <!-- PV joueur -->
+                <div style="display:flex;justify-content:space-between;font-size:0.72em;font-weight:bold;color:#3b82f6;margin-bottom:2px;">
+                    <span>SOUVERAIN</span><span id="combatPlayerHpText">100/100 PV</span>
+                </div>
+                <div class="hp-bar-bg" style="border-color:#3b82f6;height:6px;margin-bottom:4px;">
+                    <div id="combatPlayerHpBar" class="hp-bar-fill" style="background:linear-gradient(90deg,#1d4ed8,#60a5fa);width:100%;"></div>
+                </div>
+                <div class="shield-bar-row" id="shieldBarRow" style="display:none;">
+                    <span style="font-size:0.62em;color:#f59e0b;">🛡️</span>
+                    <div class="shield-bar-bg"><div id="shieldBar" class="shield-bar-fill" style="width:100%;"></div></div>
+                    <span id="shieldText" style="font-size:0.62em;color:#f59e0b;"></span>
+                </div>
+                <div class="shield-bar-row" id="manaShieldRow" style="display:none;">
+                    <span id="manaShieldText" style="font-size:0.62em;color:#3b82f6;"></span>
+                </div>
+                <!-- Mana -->
+                <div style="display:flex;align-items:center;gap:6px;margin-bottom:5px;">
+                    <span style="font-size:0.6em;color:#818cf8;font-weight:bold;">💧</span>
+                    <div style="background:#0d0a1f;border:1px solid #818cf8;height:5px;border-radius:4px;overflow:hidden;flex:1;">
+                        <div id="manaBar" style="background:linear-gradient(90deg,#4f46e5,#818cf8);height:100%;width:100%;transition:width 0.3s;"></div>
+                    </div>
+                    <span id="manaText" style="font-size:0.6em;color:#818cf8;font-weight:bold;white-space:nowrap;"></span>
+                </div>
+
+                <!-- BARRE VITESSE -->
+                <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;">
+                    <span style="font-size:0.6em;color:#94a3b8;font-weight:bold;white-space:nowrap;">⏱</span>
+                    <div style="background:#0d1117;border:1px solid #374151;height:10px;border-radius:5px;overflow:hidden;flex:1;position:relative;" id="attackBarWrapper">
+                        <div id="attackCooldownBar" style="height:100%;width:0%;border-radius:5px;background:linear-gradient(90deg,#1d4ed8,#60a5fa);"></div>
+                        <div style="position:absolute;right:10%;top:0;bottom:0;width:10%;background:rgba(234,179,8,0.30);border-left:1px solid #eab308;"></div>
+                        <div style="position:absolute;right:0;top:0;bottom:0;width:10%;background:rgba(16,185,129,0.25);border-left:1px solid #10b981;"></div>
+                    </div>
+                </div>
+
+                <!-- BARRE AP -->
+                <div style="display:flex;align-items:center;gap:6px;">
+                    <span style="font-size:0.6em;color:#818cf8;font-weight:bold;white-space:nowrap;">✨ MP</span>
+                    <div style="background:#0d0a00;border:1px solid #f59e0b;height:7px;border-radius:4px;overflow:hidden;flex:1;">
+                        <div id="apBar" style="background:linear-gradient(90deg,#4f46e5,#818cf8);height:100%;width:0%;transition:width 0.2s;"></div>
+                    </div>
+                    <span id="apText" style="font-size:0.6em;color:#818cf8;font-weight:bold;white-space:nowrap;">0 MP</span>
+                </div>
+            </div>
+        </div>
+
+        <div style="text-align:center;margin-top:4px;">
+            <div class="combat-turn-badge player-turn" id="combatTurnIndicator">⚔️ Combat en cours</div>
+        </div>
+
+        <div class="combat-actions" id="combatActionButtons" style="display:flex;gap:4px;margin-bottom:4px;">
+    <button class="btn btn-danger" id="btnAttaquer" onclick="tenterAttaque()" style="flex:1;font-size:0.75em;">⚔️<br>Attaque</button>
+    <button class="btn" id="btnEsquiver" onclick="tenterEsquive()" disabled style="flex:1;font-size:0.75em;background:rgba(15,18,32,0.9);border:1px solid rgba(255,255,255,0.15);color:#94a3b8;opacity:0.35;pointer-events:none;">🔒<br>Esquive</button>
+    <button class="btn btn-purple" id="btnComp1" onclick="utiliserCompetence(0)" style="flex:1;line-height:1.2;opacity:0.4;pointer-events:none;font-size:0.7em;">🔮<br><span style="font-size:0.85em;">Slot 1</span></button>
+    <button class="btn btn-purple" id="btnComp2" onclick="utiliserCompetence(1)" style="flex:1;line-height:1.2;opacity:0.4;pointer-events:none;font-size:0.7em;display:none;">🔮<br><span style="font-size:0.85em;">Slot 2</span></button>
+    <button class="btn btn-purple" id="btnComp3" onclick="utiliserCompetence(2)" style="flex:1;line-height:1.2;opacity:0.4;pointer-events:none;font-size:0.7em;display:none;">🔮<br><span style="font-size:0.85em;">Slot 3</span></button>
+</div>
+<div style="display:flex;gap:4px;margin-bottom:6px;" id="combatPotionButtons">
+    <button class="btn" id="btnSlotPotion0" onclick="utiliserSlotPotion(0)" style="flex:1;font-size:0.62em;line-height:1.3;opacity:0.4;pointer-events:none;">🧪<br>Vide</button>
+    <button class="btn" id="btnSlotPotion1" onclick="utiliserSlotPotion(1)" style="flex:1;font-size:0.62em;line-height:1.3;opacity:0.4;pointer-events:none;">🧪<br>Vide</button>
+    <button class="btn" id="btnSlotPotion2" onclick="utiliserSlotPotion(2)" style="flex:1;font-size:0.62em;line-height:1.3;opacity:0.4;pointer-events:none;">🧪<br>Vide</button>
+    <button class="btn" id="btnFamilier" onclick="invoquerFamilier()" style="flex:1;font-size:0.62em;line-height:1.3;opacity:0.4;pointer-events:none;border-color:#a855f7;color:#a855f7;display:none;">👾<br>Invoc.</button>
+</div>
+<div id="competenceBarWrap" style="display:none;margin:4px 0;padding:0 4px;">
+    <div id="competenceBarOuter" style="background:#0d1117;border:1px solid rgba(139,92,246,0.7);border-radius:6px;height:10px;overflow:visible;position:relative;box-shadow:0 0 16px rgba(139,92,246,0.8), 0 0 32px rgba(139,92,246,0.4);">
+        <div id="competenceBar" style="height:100%;width:0%;background:linear-gradient(90deg,#7c3aed,#a78bfa);border-radius:6px;transition:none;clip-path:inset(0 0 0 0 round 6px);"></div>
+        <div style="position:absolute;right:10%;top:0;bottom:0;width:10%;background:rgba(234,179,8,0.30);border-left:1px solid #eab308;"></div>
+        <div style="position:absolute;right:1%;top:0;bottom:0;width:9%;background:rgba(59,130,246,0.30);border-left:1px solid #3b82f6;"></div>
+    </div>
+    <div id="competenceBarLabel" style="text-align:center;font-size:0.65em;color:#a78bfa;margin-top:2px;text-shadow:0 0 6px #a78bfa;">⚡ Relâchez au bon moment...</div>
+</div>
+<div class="combat-log" id="combatLog" style="display:none;"></div>
+    </div>
+</div>
+ 
+<!-- LOOT POPUP -->
+<div class="loot-popup" id="lootPopup">
+    <div class="loot-title">✨ DONJON NETTOYÉ ✨</div>
+    <div id="lootContent"></div>
+    <button class="btn btn-gold" style="width:100%;" onclick="fermerLoot()">Récupérer le butin</button>
+</div>
+ 
+<!-- NAV BAR — 3 boutons -->
+
+<!-- BOUTON CHEATS -->
+<div id="btnTestZone" style="position:fixed;bottom:90px;right:10px;z-index:9999;display:flex;flex-direction:column;gap:6px;">
+    <button onclick="state.xp+=500;updateUI();" style="background:#7c3aed;color:white;border:none;padding:6px 10px;border-radius:8px;font-size:0.7em;cursor:pointer;">+500 XP</button>
+    <button onclick="state.lvl+=5;verifierNiveauEtRang();updateUI();" style="background:#0369a1;color:white;border:none;padding:6px 10px;border-radius:8px;font-size:0.7em;cursor:pointer;">+5 Niv</button>
+    <button onclick="state.lastQuestDate='';updateUI();" style="background:#065f46;color:white;border:none;padding:6px 10px;border-radius:8px;font-size:0.7em;cursor:pointer;">Reset Roue</button>
+    <button onclick="window.resetCompletCloud && window.resetCompletCloud()" style="background:#7f1d1d;color:white;border:none;padding:6px 10px;border-radius:8px;font-size:0.7em;cursor:pointer;">🗑️ Reset Total</button>
+    <button onclick="state.fatigue=0;sauvegarder();updateUI();" style="background:#064e3b;color:white;border:none;padding:6px 10px;border-radius:8px;font-size:0.7em;cursor:pointer;">⚡ Reset Fatigue</button>
+    <button onclick="state.gold+=10000;sauvegarder();updateUI();" style="background:#92400e;color:white;border:none;padding:6px 10px;border-radius:8px;font-size:0.7em;cursor:pointer;">+10k Or</button>
+    <button onclick="state.hp=obtenirStatTotale('maxHp');actualiserCombatPlayerHp();updateUI();" style="background:#065f46;color:white;border:none;padding:6px 10px;border-radius:8px;font-size:0.7em;cursor:pointer;">❤️ Full HP</button>
+    <button onclick="state.gold=0;sauvegarder();updateUI();" style="background:#7f1d1d;color:white;border:none;padding:6px 10px;border-radius:8px;font-size:0.7em;cursor:pointer;">Or → 0</button>
+    
+</div>
+<!-- FIN BOUTON TEST -->
+
+<!-- GUILDE -->
+<div id="panel-guilde" class="app-panel">
+    <div id="guildeContenu"></div>
+</div>
+
+<!-- CLASSEMENT -->
+<div id="panel-classement" class="app-panel">
+    <div class="window" style="margin-top:10px;">
+        <h1>[ CLASSEMENT MONDIAL ]</h1>
+        <div style="display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;">
+    <button id="cl-tab-statistiques" onclick="switchClassementTab('statistiques')" style="flex:1;padding:8px;border-radius:8px;border:1px solid #374151;background:#0a0d18;color:#6b7280;font-size:0.75em;font-weight:bold;cursor:pointer;">📊 Stats</button>
+    <button id="cl-tab-rang" onclick="switchClassementTab('rang')" style="flex:1;padding:8px;border-radius:8px;border:1px solid #f59e0b;background:#1a1200;color:#f59e0b;font-size:0.75em;font-weight:bold;cursor:pointer;">🏅 Rang</button>
+    <button id="cl-tab-niveau" onclick="switchClassementTab('niveau')" style="flex:1;padding:8px;border-radius:8px;border:1px solid #374151;background:#0a0d18;color:#6b7280;font-size:0.75em;font-weight:bold;cursor:pointer;">⭐ Niveau</button>
+    <button id="cl-tab-silver" onclick="switchClassementTab('silver')" style="flex:1;padding:8px;border-radius:8px;border:1px solid #374151;background:#0a0d18;color:#6b7280;font-size:0.75em;font-weight:bold;cursor:pointer;">🥈 Silver</button>
+</div>
+<div id="cl-sous-onglets-stats" style="display:none;gap:4px;margin-bottom:10px;flex-wrap:wrap;">
+    <button id="cl-stat-force"        onclick="switchStatTab('force')"        style="flex:1;padding:5px;border-radius:6px;border:1px solid #ef4444;background:#1a0000;color:#ef4444;font-size:0.7em;cursor:pointer;">⚔️ FOR</button>
+    <button id="cl-stat-vitesse"      onclick="switchStatTab('vitesse')"      style="flex:1;padding:5px;border-radius:6px;border:1px solid #374151;background:#0a0d18;color:#6b7280;font-size:0.7em;cursor:pointer;">💨 VIT</button>
+    <button id="cl-stat-intelligence" onclick="switchStatTab('intelligence')" style="flex:1;padding:5px;border-radius:6px;border:1px solid #374151;background:#0a0d18;color:#6b7280;font-size:0.7em;cursor:pointer;">🔮 INT</button>
+    <button id="cl-stat-perception"   onclick="switchStatTab('perception')"   style="flex:1;padding:5px;border-radius:6px;border:1px solid #374151;background:#0a0d18;color:#6b7280;font-size:0.7em;cursor:pointer;">👁️ PER</button>
+    <button id="cl-stat-endurance"    onclick="switchStatTab('endurance')"    style="flex:1;padding:5px;border-radius:6px;border:1px solid #374151;background:#0a0d18;color:#6b7280;font-size:0.7em;cursor:pointer;">🛡️ END</button>
+</div>
+        <div id="classementListe" style="display:flex;flex-direction:column;gap:6px;">
+            <div style="text-align:center;color:#475569;padding:20px;">Connexion requise pour voir le classement</div>
+        </div>
+    </div>
+</div>
+
+<!-- NAV BAR — 5 boutons -->
+<div class="nav-bar" style="padding:6px 0;">
+    <button class="nav-btn" onclick="event.stopPropagation();switchTab('donjons',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 21h18M3 10l9-7 9 7M5 21V10M19 21V10M9 21v-6h6v6"/>
+            <path d="M9 10h6" stroke-opacity=".4"/>
+        </svg>Donjon
+    </button>
+    <button class="nav-btn active" onclick="switchTab('principal',this)" style="flex:1.4;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="width:26px;height:26px;">
+            <circle cx="12" cy="8" r="3.5"/>
+            <path d="M5 21c0-3.87 3.13-7 7-7s7 3.13 7 7"/>
+            <circle cx="12" cy="8" r="1" fill="currentColor" stroke="none"/>
+        </svg>
+        <span style="font-size:1.05em;">Souverain</span>
+    </button>
+    <div id="nav-forge-wrap" style="position:relative;display:inline-flex;align-items:center;justify-content:center;">
+        <button class="nav-btn" id="nav-forge-main" onclick="toggleOverlay('overlay-outils')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" width="24" height="24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>
+            Outils
+        </button>
+    </div>
+    <button class="nav-btn" onclick="switchTab('classement',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/>
+        </svg>Classement
+    </button>
+    <button class="nav-btn" onclick="switchTab('bourse',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 2h12l1 4H5L6 2z"/>
+            <path d="M5 6v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6"/>
+            <path d="M9 11h6M9 15h4"/>
+        </svg>Boutique
+    </button>
+</div>
+
+    <script src="core.js"></script>
+    <script src="pierres.js"></script>
+    <script src="competences.js"></script>
+    <script src="quetes.js"></script>
+    <script src="boutique.js"></script>
+    <script src="combat.js"></script>
+    <script src="craft.js"></script>
+    <script src="journal.js"></script>
+    <script src="bestiaire.js"></script>
+    <script src="maledictions.js"></script>
+    <script src="marche.js"></script>
+    <script src="enchantement.js"></script>
+    <script src="guilde.js"></script>
+    <script src="popups.js"></script>
+    
+    <script>
+    // ── Fonctions de navigation interne des tabs ──
+    function switchBourseTab(tab) {
+        window._dernierOngletBourse = tab;
+        const tabs = ['boutique','exclu','inventaire','familiers'];
+        tabs.forEach(t => {
+            const p = document.getElementById('bourse-'+t); if(p) p.style.display = t===tab?'block':'none';
+        });
+        const cfg = {
+            boutique:  {bg:'linear-gradient(160deg,#0a1a4a,#1a3aaa)', border:'rgba(67,100,247,0.7)',  color:'#a8c4ff'},
+            exclu:     {bg:'linear-gradient(160deg,#2a1500,#92400e)', border:'rgba(245,158,11,0.7)',   color:'#fbbf24'},
+            inventaire:{bg:'linear-gradient(160deg,#1a0a2e,#6d28d9)', border:'rgba(168,85,247,0.7)',  color:'#d8b4fe'},
+            familiers: {bg:'linear-gradient(160deg,#1a0020,#7c3aed)', border:'rgba(168,85,247,0.7)',  color:'#c084fc'},
+        };
+        tabs.forEach(t => {
+            const btn = document.getElementById('tab-'+t+'-btn'); if(!btn) return;
+            const active = t === tab;
+            btn.style.background  = active ? cfg[t].bg    : 'rgba(10,12,20,0.8)';
+            btn.style.borderColor = active ? cfg[t].border : 'rgba(255,255,255,0.08)';
+            btn.style.color       = active ? cfg[t].color  : '#6b7280';
+            btn.style.boxShadow   = active ? `0 -4px 12px ${cfg[t].border}` : 'none';
+        });
+        if (tab==='exclu')     { if(typeof renderBourseExclusive==='function') renderBourseExclusive(); }
+        if (tab==='inventaire'){ if(typeof renderInventaireSplit==='function') renderInventaireSplit(); }
+        if (tab==='familiers') { if(typeof renderFamiliers==='function') renderFamiliers(); }
+    }
+     function toggleOverlay(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const showing = el.style.display !== 'none';
+         ['overlay-outils','overlay-journal','overlay-bestiaire'].forEach(o => {
+        const el = document.getElementById(o); if(el) el.style.display='none';
+    });
+        if (!showing) {
+            el.style.display = 'flex';
+            if (id === 'overlay-outils') { switchOutilTab('skills'); }
+            if (id === 'overlay-journal') {
+                const slot = document.getElementById('journal-slot');
+                const real = document.getElementById('journalContainer');
+                if (real && slot) { slot.appendChild(real); real.style.display='block'; }
+                if(typeof renderJournal==='function') renderJournal();
+            }
+            if (id === 'overlay-bestiaire') {
+                const slot = document.getElementById('bestiaire-slot');
+                const real = document.getElementById('bestiaireContainer');
+                if (real && slot) { slot.appendChild(real); real.style.display='block'; }
+                if(typeof renderBestiaire==='function') renderBestiaire();
+            }
+        }
+    }
+    
+
+    // Affiche/cache les boutons ronds selon le panel actif
+    function showDungeonBtns(show) {
+        const l = document.getElementById('dungeon-side-btns');
+        const r = document.getElementById('dungeon-side-btns-right');
+        if(l) l.style.display = show ? 'flex' : 'none';
+        if(r) r.style.display = show ? 'flex' : 'none';
+         if(!show) ['overlay-outils','overlay-journal','overlay-bestiaire'].forEach(o=>{
+            const el=document.getElementById(o); if(el) el.style.display='none';
+        });
+    }
+
+     window.addEventListener('load', () => {
+        const _origSwitchTabBiome = switchTab;
+        switchTab = function(tab, btn) {
+            _origSwitchTabBiome(tab, btn);
+            if (tab === 'donjons') {
+                if (typeof renderBiomeSelector === 'function') renderBiomeSelector();
+            }
+        };
+    });
+
+
+window.addEventListener('load', () => {
+    if (typeof switchClassementTab === 'function') switchClassementTab('rang');
+});
+
+function switchInvTab(tab) {
+    document.getElementById('inv-equip').style.display = tab==='equip' ? 'grid' : 'none';
+    document.getElementById('inv-util').style.display  = tab==='util'  ? 'grid' : 'none';
+    document.getElementById('inv-tab-equip-btn').style.borderColor = tab==='equip' ? '#a855f7' : '#374151';
+    document.getElementById('inv-tab-equip-btn').style.color = tab==='equip' ? '#d8b4fe' : '#6b7280';
+    document.getElementById('inv-tab-equip-btn').style.background = tab==='equip' ? '#1a0a2e' : '#0a0d18';
+    document.getElementById('inv-tab-util-btn').style.borderColor = tab==='util' ? '#a855f7' : '#374151';
+    document.getElementById('inv-tab-util-btn').style.color = tab==='util' ? '#d8b4fe' : '#6b7280';
+    document.getElementById('inv-tab-util-btn').style.background = tab==='util' ? '#1a0a2e' : '#0a0d18';
+}
+
+function toggleForgeNav() {}
+function closeForgeNav() {}
+document.addEventListener('click', function(e) {
+    const wrap = document.getElementById('nav-forge-wrap');
+    if (wrap && !wrap.contains(e.target)) closeForgeNav();
+});
+
+function switchOutilTab(tab) {
+    document.getElementById('outil-skills').style.display = tab==='skills' ? 'block' : 'none';
+    document.getElementById('outil-forge').style.display  = tab==='forge'  ? 'block' : 'none';
+    const border = tab==='skills' ? '#818cf8' : '#f97316';
+    document.getElementById('outil-content').style.borderTopColor = border;
+    document.getElementById('outil-tab-skills-btn').style.borderColor = tab==='skills' ? '#818cf8' : '#374151';
+    document.getElementById('outil-tab-skills-btn').style.background  = tab==='skills' ? '#1a0a2e' : '#0a0d18';
+    document.getElementById('outil-tab-skills-btn').style.color       = tab==='skills' ? '#a5b4fc' : '#6b7280';
+    document.getElementById('outil-tab-forge-btn').style.borderColor  = tab==='forge'  ? '#f97316' : '#374151';
+    document.getElementById('outil-tab-forge-btn').style.background   = tab==='forge'  ? '#1a0f00' : '#0a0d18';
+    document.getElementById('outil-tab-forge-btn').style.color        = tab==='forge'  ? '#fb923c' : '#6b7280';
+    if (tab==='forge') {
+        const real = document.getElementById('craftContainer');
+        const slot = document.getElementById('forge-slot');
+        if (real && slot && !slot.contains(real)) slot.appendChild(real);
+        real.style.display = 'block';
+        if(typeof renderPanelCraft==='function') renderPanelCraft();
+        if(typeof renderPanelEnchantement==='function') renderPanelEnchantement(real);
+    }
+    if (tab==='skills') {
+        if(typeof renderCompetences==='function') renderCompetences();
+    }
+}
+
+document.addEventListener('click', function(e) {
+    ['overlay-outils','overlay-journal','overlay-bestiaire'].forEach(function(oid) {
+        const overlay = document.getElementById(oid);
+        if (!overlay || overlay.style.display === 'none') return;
+        const inner = overlay.querySelector('.overlay-inner');
+        const mainBtn = document.getElementById('nav-forge-main');
+        if (inner && !inner.contains(e.target) && !(mainBtn && mainBtn.contains(e.target))) {
+            toggleOverlay(oid);
+        }
+    });
+});
+
+function toggleSettingsMenu() {
+    const m = document.getElementById('settings-menu');
+    m.style.display = m.style.display === 'none' ? 'block' : 'none';
+}
+document.addEventListener('click', function(e) {
+    const btn = document.getElementById('menu-settings-btn');
+    const menu = document.getElementById('settings-menu');
+    if (menu && btn && !btn.contains(e.target) && !menu.contains(e.target)) {
+        menu.style.display = 'none';
+    }
+});
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js');
+}
+
+  
+
+
+</script>
+ 
+<div id="credits-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:9999;align-items:center;justify-content:center;" onclick="if(event.target===this)this.style.display='none'">
+  <div style="background:#0d1117;border:1px solid #f59e0b44;border-radius:14px;padding:32px 28px;max-width:320px;width:90%;text-align:center;">
+    <div style="font-size:11px;letter-spacing:4px;color:#6b7280;text-transform:uppercase;margin-bottom:6px;">— Solo Leveling RPG —</div>
+    <div style="font-size:18px;font-weight:500;color:#f59e0b;letter-spacing:2px;margin-bottom:28px;">CRÉDITS</div>
+    <div style="border-top:1px solid #1f2937;padding-top:20px;margin-bottom:24px;">
+      <div style="font-size:11px;letter-spacing:3px;color:#6b7280;text-transform:uppercase;margin-bottom:10px;">Pixel Art</div>
+      <div style="font-size:13px;color:#9ca3af;line-height:1.8;">La grande majorité des pixel-art que vous verrez ont été faits par</div>
+      <div style="font-size:16px;font-weight:500;color:#e2e8f0;margin-top:6px;">Wuxia</div>
+    </div>
+    <button onclick="document.getElementById('credits-modal').style.display='none'" style="padding:8px 24px;background:#1f2937;border:1px solid #374151;color:#9ca3af;border-radius:8px;cursor:pointer;font-size:12px;letter-spacing:1px;">FERMER</button>
+  </div>
+</div>
+
+</body>
+</html>

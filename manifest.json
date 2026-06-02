@@ -1,0 +1,13 @@
+{
+  "name": "Solo Leveling RPG",
+  "short_name": "SoloRPG",
+  "start_url": "/index22.html",
+  "display": "standalone",
+  "background_color": "#0a0d18",
+  "theme_color": "#0a0d18",
+  "orientation": "portrait",
+  "icons": [
+    { "src": "images/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "images/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
